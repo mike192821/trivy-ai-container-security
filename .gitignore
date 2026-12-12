@@ -1,0 +1,9 @@
+*.json
+*.csv
+*.zip
+*.log
+.env*
+*.pem
+*.key
+__pycache__/
+.venv/

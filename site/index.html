@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promotion desk</title>
+<style>
+body{font:17px/1.5 system-ui;background:#eef3f4;color:#123245;margin:6vh auto;padding:0 5%;max-width:700px}
+section{background:white;padding:24px;border-radius:18px;margin:16px 0}
+h1{letter-spacing:-1px;margin:4px 0}small,b{color:#026955}input{width:100%;accent-color:#06735e}
+output{float:right;font-weight:bold}article{background:#103949;color:white;border-radius:18px;padding:24px}
+strong{font-size:40px;display:block}td,th{text-align:left;padding:6px}table{width:100%}button{padding:9px;border:1px solid #abc;border-radius:8px;background:white;cursor:pointer}
+</style>
+<small>TRADE PROMOTIONS / OFFLINE TRAINING</small><h1>Which discount should we review?</h1>
+Synthetic examples only. A manager makes the final decision.
+<section><label>Weekly sales (units) <output id="s"></output><input id="sales" type="range" min="10" max="100" value="30"></label>
+<label>Stock on hand (units) <output id="t"></output><input id="stock" type="range" min="50" max="500" value="400"></label>
+<button onclick="preset(30,400)">Slow sales, high stock</button> <button onclick="preset(90,100)">Fast sales, low stock</button></section>
+<article>Suggested discount<strong id="result"></strong><span id="why"></span></article>
+<section><b>Three closest past examples</b>
+<table><thead><tr><th>Sales</th><th>Stock</th><th>Discount</th></tr></thead><tbody id="rows"></tbody></table>
+The model compares sales and stock on equal scales. It averages the three closest discounts and rounds to the nearest whole percent. It copies historical choices without measuring profit.</section>
+<script>
+const el=id=>document.getElementById(id);
+const examples=[[20,420,20],[30,400,20],[35,380,20],[40,290,15],[50,250,10],[55,240,10],[65,220,10],[80,110,0],[90,100,0],[95,80,0],[25,90,5],[90,400,10]];
+function recommend(x,y){
+ const distance=([a,b])=>((a-x)/90)**2+((b-y)/450)**2;
+ const near=[...examples].sort((a,b)=>distance(a)-distance(b)).slice(0,3);
+ return {near,pct:Math.round(near.reduce((sum,r)=>sum+r[2],0)/3)};
+}
+function refresh(){
+ const x=+el('sales').value,y=+el('stock').value;
+ el('s').value=x;el('t').value=y;
+ const {near,pct}=recommend(x,y);
+ el('result').textContent=pct+'%';
+ el('why').textContent='Similar cases used '+near.map(r=>r[2]+'%').join(', ')+'. Check margin before approval.';
+ el('rows').innerHTML=near.map(([a,b,c])=>'<tr><td>'+a+'</td><td>'+b+'</td><td>'+c+'%</td></tr>').join('');
+}
+function preset(x,y){el('sales').value=x;el('stock').value=y;refresh()}
+document.addEventListener('input',refresh);refresh()
+</script></html>
